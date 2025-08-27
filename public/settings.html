@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Invoice Processor</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <style>
+        /* Enhanced styling for professional business look */
+        .settings-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .settings-header {
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .settings-header h1 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .settings-header h1 i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        .section-description {
+            color: #7f8c8d;
+            margin: 5px 0 0;
+        }
+        
+        .settings-tabs {
+            display: flex;
+            border-bottom: 1px solid #eaeaea;
+            margin-bottom: 20px;
+        }
+        
+        .settings-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            color: #7f8c8d;
+            transition: all 0.3s ease;
+        }
+        
+        .settings-tab:hover {
+            color: #3498db;
+        }
+        
+        .settings-tab.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+        }
+        
+        .settings-tab-content {
+            display: none;
+        }
+        
+        .settings-tab-content.active {
+            display: block;
+        }
+        
+        .settings-card {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .settings-card h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 20px;
+        }
+        
+        .settings-card h2 i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        .department-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .department-section {
+            background: #fff;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .department-section h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .department-section h3 i {
+            margin-right: 8px;
+            color: #7f8c8d;
+        }
+        
+        .approvers-list {
+            margin-top: 15px;
+        }
+        
+        .approver-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .approver-item span {
+            flex: 1;
+        }
+        
+        .btn-action {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background 0.2s;
+        }
+        
+        .btn-action:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #95a5a6;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .hierarchy-level {
+            background: #fff;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .hierarchy-level h4 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .cfo-level {
+            border-left: 4px solid #3498db;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .status-message {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eaeaea;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 5px;
+        }
+        
+        .radio-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .radio-container input[type="radio"] {
+            margin-right: 8px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border-color: #ddd;
+            color: #7f8c8d;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f8f9fa;
+            border-color: #ccc;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        .level-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Main Content -->
+        <div class="main-content">
+            <header>
+                <div class="header-title">
+                    <h1 id="page-title">System Settings</h1>
+                    <p>Configure your invoice processing workflow</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" id="back-to-app-btn">
+                        <i class="fas fa-arrow-left"></i> Back to App
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <section id="settings-section" class="content-section active">
+                    <div class="settings-container">
+                        <div class="settings-header">
+                            <h1><i class="fas fa-cog"></i> System Configuration</h1>
+                            <p class="section-description">Manage approval workflows and system settings</p>
+                        </div>
+
+                        <div class="settings-tabs">
+                            <div class="settings-tab active" data-tab="review-team">Review Team</div>
+                            <div class="settings-tab" data-tab="hierarchy-approval">Hierarchy Approval</div>
+                            <div class="settings-tab" data-tab="cfo-approval">CFO Approval</div>
+                            <div class="settings-tab" data-tab="system-settings">System Settings</div>
+                        </div>
+
+                        <div class="settings-content">
+                            <!-- Review Team Section -->
+                            <div id="review-team-tab" class="settings-tab-content active">
+                                <div class="settings-card">
+                                    <h2><i class="fas fa-users"></i> Review Team Configuration</h2>
+                                    <p>Configure approvers for each department (Invoice and PO).</p>
+                                    
+                                    <div class="department-container">
+                                        <div class="department-section">
+                                            <h3><i class="fas fa-file-invoice"></i> Invoice Department</h3>
+                                            <div class="form-group">
+                                                <button class="btn btn-outline add-approver-btn" data-department="invoice">
+                                                    <i class="fas fa-plus"></i> Add Invoice Approver
+                                                </button>
+                                            </div>
+                                            <div id="invoice-approvers-list" class="approvers-list">
+                                                <!-- Invoice approvers will be loaded here -->
+                                                <div class="empty-state">No approvers configured for Invoice department</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="department-section">
+                                            <h3><i class="fas fa-file-purchase"></i> PO Department</h3>
+                                            <div class="form-group">
+                                                <button class="btn btn-outline add-approver-btn" data-department="po">
+                                                    <i class="fas fa-plus"></i> Add PO Approver
+                                                </button>
+                                            </div>
+                                            <div id="po-approvers-list" class="approvers-list">
+                                                <!-- PO approvers will be loaded here -->
+                                                <div class="empty-state">No approvers configured for PO department</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="review-team-status" class="status-message"></div>
+                                </div>
+                            </div>
+
+                            <!-- Hierarchy Approval Section -->
+                            <div id="hierarchy-approval-tab" class="settings-tab-content">
+                                <div class="settings-card">
+                                    <h2><i class="fas fa-sitemap"></i> Hierarchical Approval</h2>
+                                    <p>Set up a multi-level approval hierarchy for your invoices.</p>
+                                    
+                                    <div class="form-group">
+                                        <label for="approval-levels">Number of Approval Levels:</label>
+                                        <div style="display: flex; gap: 10px; align-items: center;">
+                                            <input type="number" id="approval-levels" min="1" max="5" value="2" class="form-control" style="width: 80px;">
+                                            <button class="btn btn-outline" id="generate-levels-btn">
+                                                Generate Levels
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="hierarchy-levels-container">
+                                        <!-- Dynamic levels will be generated here -->
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <button class="btn btn-primary" id="save-hierarchy-btn">
+                                            <i class="fas fa-save"></i> Save Hierarchy Settings
+                                        </button>
+                                    </div>
+                                    <div id="hierarchy-status" class="status-message"></div>
+                                </div>
+                            </div>
+
+                            <!-- CFO Approval Section -->
+                            <div id="cfo-approval-tab" class="settings-tab-content">
+                                <div class="settings-card">
+                                    <h2><i class="fas fa-money-check-alt"></i> CFO Approval</h2>
+                                    <p>Configure CFO team members for final review and payment approval.</p>
+                                    
+                                    <div class="form-group">
+                                        <button class="btn btn-outline" id="add-cfo-btn">
+                                            <i class="fas fa-plus"></i> Add CFO
+                                        </button>
+                                    </div>
+                                    
+                                    <div id="cfo-approvers-list" class="approvers-list">
+                                        <!-- CFO approvers will be loaded here -->
+                                        <div class="empty-state">No CFO members configured</div>
+                                    </div>
+                                    <div id="cfo-status" class="status-message"></div>
+                                </div>
+                            </div>
+
+                            <!-- System Settings Section -->
+                            <div id="system-settings-tab" class="settings-tab-content">
+                                <div class="settings-card">
+                                    <h2><i class="fas fa-server"></i> System Settings</h2>
+                                    <p>Configure system-wide settings and preferences.</p>
+                                    
+                                    <div class="form-group">
+                                        <label for="default-approval-type">Default Approval Type:</label>
+                                        <select id="default-approval-type" class="form-control">
+                                            <option value="hierarchy">Hierarchical</option>
+                                            <option value="department">Department</option>
+                                            <option value="single">Single Approver</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">Skip Middle Approver</label>
+                                        <div class="radio-group">
+                                            <label class="radio-container">
+                                                <input type="radio" name="skip-middle-approver" value="yes">
+                                                <span class="radio-checkmark"></span>
+                                                <span class="radio-label">Yes</span>
+                                            </label>
+                                            <label class="radio-container">
+                                                <input type="radio" name="skip-middle-approver" value="no" checked>
+                                                <span class="radio-checkmark"></span>
+                                                <span class="radio-label">No</span>
+                                            </label>
+                                        </div>
+                                        <p class="info-text">When enabled, invoices will skip level 2 approvers in hierarchical workflow</p>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <button class="btn btn-primary" id="save-system-settings-btn">
+                                            <i class="fas fa-save"></i> Save Settings
+                                        </button>
+                                    </div>
+                                    <div id="system-settings-status" class="status-message"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Add Approver Modal -->
+        <div id="add-approver-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add Approver</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Team Member</label>
+                        <select id="approver-select" class="form-control">
+                            <!-- Active team members will be loaded here -->
+                        </select>
+                    </div>
+                    <div id="approver-status" class="status-message"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline modal-close">Cancel</button>
+                    <button class="btn btn-primary" id="save-approver-btn">Add Approver</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add CFO Modal -->
+        <div id="add-cfo-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add CFO</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Select CFO Team Member</label>
+                        <select id="cfo-select" class="form-control">
+                            <!-- Active CFO members will be loaded here -->
+                        </select>
+                    </div>
+                    <div id="cfo-modal-status" class="status-message"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline modal-close">Cancel</button>
+                    <button class="btn btn-primary" id="save-cfo-btn">Add CFO</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Global variables
+            let departmentApprovers = {
+                invoice: [],
+                po: [],
+                cfo: []
+            };
+            let approvalHierarchy = [];
+            let currentDepartment = null;
+            let activeUsers = [];
+            let activeManagers = [];
+            
+            // DOM elements
+            const saveApproverBtn = document.getElementById('save-approver-btn');
+            const saveCfoBtn = document.getElementById('save-cfo-btn');
+            const backToAppBtn = document.getElementById('back-to-app-btn');
+            const saveHierarchyBtn = document.getElementById('save-hierarchy-btn');
+            const generateLevelsBtn = document.getElementById('generate-levels-btn');
+            const approvalLevelsInput = document.getElementById('approval-levels');
+            const hierarchyLevelsContainer = document.getElementById('hierarchy-levels-container');
+            const invoiceApproversList = document.getElementById('invoice-approvers-list');
+            const poApproversList = document.getElementById('po-approvers-list');
+            const cfoApproversList = document.getElementById('cfo-approvers-list');
+            const approverSelect = document.getElementById('approver-select');
+            const cfoSelect = document.getElementById('cfo-select');
+            const saveSystemSettingsBtn = document.getElementById('save-system-settings-btn');
+            const addCfoBtn = document.getElementById('add-cfo-btn');
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', function() {
+                setupEventListeners();
+                loadActiveUsersAndManagers();
+                loadDepartmentApprovers();
+                loadApprovalHierarchy();
+                loadCFOApprovers();
+                loadSystemSettings();
+                
+                // Tab functionality
+                document.querySelectorAll('.settings-tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+                        document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active'));
+                        
+                        this.classList.add('active');
+                        document.getElementById(`${this.dataset.tab}-tab`).classList.add('active');
+                    });
+                });
+            });
+
+            function setupEventListeners() {
+                // Back to app button
+                backToAppBtn.addEventListener('click', function() {
+                    window.location.href = 'index.html';
+                });
+
+                // Save approver button
+                saveApproverBtn.addEventListener('click', addDepartmentApprover);
+                
+                // Save CFO button
+                saveCfoBtn.addEventListener('click', addCFOApprover);
+
+                // Save hierarchy button
+                saveHierarchyBtn.addEventListener('click', saveApprovalHierarchy);
+
+                // Generate levels button
+                generateLevelsBtn.addEventListener('click', generateHierarchyLevels);
+
+                // Add approver buttons
+                document.querySelectorAll('.add-approver-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        currentDepartment = this.dataset.department;
+                        loadUsersForApproverSelection();
+                        document.getElementById('add-approver-modal').style.display = 'flex';
+                    });
+                });
+                
+                // Add CFO button
+                addCfoBtn.addEventListener('click', function() {
+                    loadUsersForCFOSelection();
+                    document.getElementById('add-cfo-modal').style.display = 'flex';
+                });
+
+                // Save system settings
+                saveSystemSettingsBtn.addEventListener('click', saveSystemSettings);
+
+                // Modal close buttons
+                document.querySelectorAll('.modal-close').forEach(btn => {
+                    btn.addEventListener('click', closeModal);
+                });
+            }
+
+            // Load users and managers from server
+            async function loadActiveUsersAndManagers() {
+                try {
+                    const [usersResponse, managersResponse] = await Promise.all([
+                        fetch('/api/users', {
+                            headers: {
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            }
+                        }),
+                        fetch('/api/managers', {
+                            headers: {
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            }
+                        })
+                    ]);
+                    
+                    if (!usersResponse.ok) throw new Error('Failed to load users');
+                    if (!managersResponse.ok) throw new Error('Failed to load managers');
+                    
+                    const usersData = await usersResponse.json();
+                    const managersData = await managersResponse.json();
+                    
+                    // Filter active users (excluding Admin and CFO)
+                    activeUsers = usersData.data ? 
+                        usersData.data.filter(user => 
+                            user.is_active && 
+                            user.department !== 'Admin' && 
+                            user.department !== 'CFO'
+                        ) : [];
+                    
+                    // Filter active managers
+                    activeManagers = managersData.data ? 
+                        managersData.data.filter(manager => manager.is_active) : [];
+                        
+                } catch (error) {
+                    console.error('Error loading users and managers:', error);
+                    showStatus('Error loading users and managers: ' + error.message, 'error', document.getElementById('settings-section'));
+                }
+            }
+
+            // Load users for approver selection dropdown (only active users and managers)
+            function loadUsersForApproverSelection() {
+                approverSelect.innerHTML = '';
+                
+                const availableApprovers = [...activeUsers, ...activeManagers];
+                
+                if (availableApprovers.length === 0) {
+                    approverSelect.innerHTML = '<option value="">No users or managers found</option>';
+                    return;
+                }
+                
+                // Filter out users who are already approvers for this department
+                const currentApprovers = departmentApprovers[currentDepartment] || [];
+                const currentApproverIds = currentApprovers.map(a => a.id);
+                
+                const filteredApprovers = availableApprovers.filter(
+                    approver => !currentApproverIds.includes(approver.id)
+                );
+                
+                if (filteredApprovers.length === 0) {
+                    approverSelect.innerHTML = `<option value="">All available users are already ${currentDepartment} approvers</option>`;
+                    return;
+                }
+                
+                approverSelect.innerHTML = '<option value="">Select Team Member</option>';
+                filteredApprovers.forEach(approver => {
+                    const option = document.createElement('option');
+                    option.value = approver.id;
+                    option.textContent = `${approver.name} (${approver.email}) - ${approver.department_name || approver.department}`;
+                    approverSelect.appendChild(option);
+                });
+            }
+            
+            // Load users for CFO selection (only active CFO users)
+            async function loadUsersForCFOSelection() {
+                cfoSelect.innerHTML = '';
+                
+                try {
+                    const response = await fetch('/api/users', {
+                        headers: {
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        }
+                    });
+                    
+                    if (!response.ok) throw new Error('Failed to load users');
+                    
+                    const usersData = await response.json();
+                    const cfoUsers = usersData.data ? 
+                        usersData.data.filter(user => 
+                            user.is_active && 
+                            user.department === 'CFO'
+                        ) : [];
+                    
+                    // Filter out users who are already CFO approvers
+                    const currentCFOApprovers = departmentApprovers.cfo || [];
+                    const currentCFOApproverIds = currentCFOApprovers.map(a => a.id);
+                    
+                    const filteredCFOUsers = cfoUsers.filter(
+                        user => !currentCFOApproverIds.includes(user.id)
+                    );
+                    
+                    if (filteredCFOUsers.length === 0) {
+                        cfoSelect.innerHTML = '<option value="">All CFO users are already added</option>';
+                        return;
+                    }
+                    
+                    cfoSelect.innerHTML = '<option value="">Select CFO Team Member</option>';
+                    filteredCFOUsers.forEach(user => {
+                        const option = document.createElement('option');
+                        option.value = user.id;
+                        option.textContent = `${user.name} (${user.email})`;
+                        cfoSelect.appendChild(option);
+                    });
+                } catch (error) {
+                    console.error('Error loading CFO users:', error);
+                    cfoSelect.innerHTML = '<option value="">Error loading CFO users</option>';
+                }
+            }
+
+            // Load department approvers from server
+            async function loadDepartmentApprovers() {
+                try {
+                    const response = await fetch('/api/department-approvers', {
+                        headers: {
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        }
+                    });
+                    if (!response.ok) throw new Error('Failed to load approvers');
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        departmentApprovers = data.data;
+                        renderDepartmentApprovers();
+                    }
+                } catch (error) {
+                    console.error('Error loading department approvers:', error);
+                    showStatus('Error loading department approvers: ' + error.message, 'error', document.getElementById('review-team-status'));
+                }
+            }
+            
+            // Load CFO approvers from server
+            async function loadCFOApprovers() {
+                try {
+                    // CFO approvers are stored as a special department
+                    const response = await fetch('/api/cfo-approvers', {
+                        headers: {
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            departmentApprovers.cfo = data.data;
+                            renderCFOApprovers();
+                        }
+                    } else {
+                        // If CFO approvers endpoint doesn't exist, try to get from users with CFO role
+                        const usersResponse = await fetch('/api/users', {
+                            headers: {
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            }
+                        });
+                        
+                        if (usersResponse.ok) {
+                            const usersData = await usersResponse.json();
+                            const cfoUsers = usersData.data ? 
+                                usersData.data.filter(user => 
+                                    user.is_active && 
+                                    user.department === 'CFO'
+                                ) : [];
+                            
+                            departmentApprovers.cfo = cfoUsers;
+                            renderCFOApprovers();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading CFO approvers:', error);
+                    showStatus('Error loading CFO approvers: ' + error.message, 'error', document.getElementById('cfo-status'));
+                }
+            }
+
+            // Load approval hierarchy from server
+            async function loadApprovalHierarchy() {
+                try {
+                    const response = await fetch('/api/approval-hierarchy', {
+                        headers: {
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        }
+                    });
+                    if (!response.ok) throw new Error('Failed to load hierarchy');
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        approvalHierarchy = data.data;
+                        renderApprovalHierarchy();
+                    }
+                } catch (error) {
+                    console.error('Error loading approval hierarchy:', error);
+                    showStatus('Error loading approval hierarchy: ' + error.message, 'error', document.getElementById('hierarchy-status'));
+                }
+            }
+
+            // Load system settings
+            async function loadSystemSettings() {
+                try {
+                    const [hierarchyResponse, settingsResponse] = await Promise.all([
+                        fetch('/api/hierarchy-settings', {
+                            headers: {
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            }
+                        }),
+                        fetch('/api/settings?type=default_approval_type', {
+                            headers: {
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            }
+                        })
+                    ]);
+                    
+                    if (!hierarchyResponse.ok || !settingsResponse.ok) {
+                        throw new Error('Failed to load system settings');
+                    }
+                    
+                    const hierarchyData = await hierarchyResponse.json();
+                    const settingsData = await settingsResponse.json();
+                    
+                    if (hierarchyData.success) {
+                        const skipMiddle = hierarchyData.data?.skip_middle_approver;
+                        document.querySelector(`input[name="skip-middle-approver"][value="${skipMiddle ? 'yes' : 'no'}"]`).checked = true;
+                    }
+                    
+                    if (settingsData.success) {
+                        document.getElementById('default-approval-type').value = settingsData.data?.value || 'hierarchy';
+                    }
+                } catch (error) {
+                    console.error('Error loading system settings:', error);
+                    showStatus('Error loading system settings: ' + error.message, 'error', document.getElementById('system-settings-status'));
+                }
+            }
+
+            // Render department approvers
+            function renderDepartmentApprovers() {
+                invoiceApproversList.innerHTML = '';
+                poApproversList.innerHTML = '';
+                
+                // Invoice approvers
+                if (!departmentApprovers.invoice || departmentApprovers.invoice.length === 0) {
+                    invoiceApproversList.innerHTML = '<p class="empty-state">No approvers configured for Invoice department</p>';
+                } else {
+                    departmentApprovers.invoice.forEach(approver => {
+                        const approverDiv = document.createElement('div');
+                        approverDiv.className = 'approver-item';
+                        approverDiv.innerHTML = `
+                            <span>${approver.name} (${approver.email})</span>
+                            <button class="btn-action delete-approver" data-department="invoice" data-id="${approver.id}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        invoiceApproversList.appendChild(approverDiv);
+                    });
+                }
+                
+                // PO approvers
+                if (!departmentApprovers.po || departmentApprovers.po.length === 0) {
+                    poApproversList.innerHTML = '<p class="empty-state">No approvers configured for PO department</p>';
+                } else {
+                    departmentApprovers.po.forEach(approver => {
+                        const approverDiv = document.createElement('div');
+                        approverDiv.className = 'approver-item';
+                        approverDiv.innerHTML = `
+                            <span>${approver.name} (${approver.email})</span>
+                            <button class="btn-action delete-approver" data-department="po" data-id="${approver.id}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        poApproversList.appendChild(approverDiv);
+                    });
+                }
+                
+                // Add delete event listeners
+                document.querySelectorAll('.delete-approver').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const department = this.dataset.department;
+                        const id = this.dataset.id;
+                        deleteDepartmentApprover(department, id);
+                    });
+                });
+            }
+            
+            // Render CFO approvers
+            function renderCFOApprovers() {
+                cfoApproversList.innerHTML = '';
+                
+                if (!departmentApprovers.cfo || departmentApprovers.cfo.length === 0) {
+                    cfoApproversList.innerHTML = '<p class="empty-state">No CFO members configured</p>';
+                } else {
+                    departmentApprovers.cfo.forEach(cfo => {
+                        const cfoDiv = document.createElement('div');
+                        cfoDiv.className = 'approver-item';
+                        cfoDiv.innerHTML = `
+                            <span>${cfo.name} (${cfo.email})</span>
+                            <button class="btn-action delete-cfo" data-id="${cfo.id}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        cfoApproversList.appendChild(cfoDiv);
+                    });
+                    
+                    // Add delete event listeners for CFO
+                    document.querySelectorAll('.delete-cfo').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.dataset.id;
+                            deleteCFOApprover(id);
+                        });
+                    });
+                }
+            }
+
+            // Generate hierarchy levels based on user input
+            function generateHierarchyLevels() {
+                const levelsCount = parseInt(approvalLevelsInput.value) || 2;
+                hierarchyLevelsContainer.innerHTML = '';
+                
+                // Get all available approvers (users and managers)
+                const availableApprovers = [...activeUsers, ...activeManagers];
+                
+                for (let i = 1; i <= levelsCount; i++) {
+                    const levelDiv = document.createElement('div');
+                    levelDiv.className = 'hierarchy-level';
+                    levelDiv.innerHTML = `
+                        <h4>Level ${i} Approval <span class="level-badge">AP Team</span></h4>
+                        <div class="form-group">
+                            <label class="form-label">Select Approver</label>
+                            <select class="form-control hierarchy-approver-select" data-level="${i}">
+                                <option value="">Select Team Member</option>
+                                ${availableApprovers
+                                    .map(approver => `<option value="${approver.id}">${approver.name} (${approver.email}) - ${approver.department_name || approver.department}</option>`)
+                                    .join('')}
+                            </select>
+                        </div>
+                    `;
+                    hierarchyLevelsContainer.appendChild(levelDiv);
+                }
+                
+                // Add CFO level (fixed)
+                const cfoLevelDiv = document.createElement('div');
+                cfoLevelDiv.className = 'hierarchy-level cfo-level';
+                cfoLevelDiv.innerHTML = `
+                    <h4>Final Approval <span class="level-badge">CFO Team</span></h4>
+                    <div class="form-group">
+                        <label class="form-label">Select CFO</label>
+                        <select class="form-control hierarchy-approver-select" data-level="${levelsCount + 1}">
+                            <option value="">Select CFO Team Member</option>
+                            ${departmentApprovers.cfo
+                                .map(cfo => `<option value="${cfo.id}">${cfo.name} (${cfo.email})</option>`)
+                                .join('')}
+                        </select>
+                    </div>
+                `;
+                hierarchyLevelsContainer.appendChild(cfoLevelDiv);
+                
+                // Pre-select existing approvers if available
+                approvalHierarchy.forEach(item => {
+                    const select = document.querySelector(`.hierarchy-approver-select[data-level="${item.level}"]`);
+                    if (select) {
+                        select.value = item.approver_id;
+                    }
+                });
+            }
+
+            // Render approval hierarchy
+            function renderApprovalHierarchy() {
+                if (approvalHierarchy.length > 0) {
+                    // Find the maximum level (excluding CFO level)
+                    const apLevels = approvalHierarchy.filter(item => item.department !== 'CFO');
+                    const maxLevel = apLevels.length > 0 ? Math.max(...apLevels.map(item => item.level)) : 0;
+                    
+                    approvalLevelsInput.value = maxLevel;
+                    generateHierarchyLevels();
+                }
+            }
+
+            // Add approver to department
+            async function addDepartmentApprover() {
+                const approverId = approverSelect.value;
+                
+                if (!approverId) {
+                    showStatus('Please select an approver', 'error', document.getElementById('approver-status'));
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/department-approvers', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        },
+                        body: JSON.stringify({
+                            department: currentDepartment,
+                            approver_id: approverId
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Failed to add approver');
+                    }
+                    
+                    closeModal();
+                    loadDepartmentApprovers();
+                    showStatus('Approver added successfully', 'success', document.getElementById('review-team-status'));
+                } catch (error) {
+                    showStatus(error.message, 'error', document.getElementById('approver-status'));
+                    console.error('Error adding approver:', error);
+                }
+            }
+            
+            // Add CFO approver
+            async function addCFOApprover() {
+                const cfoId = cfoSelect.value;
+                
+                if (!cfoId) {
+                    showStatus('Please select a CFO team member', 'error', document.getElementById('cfo-modal-status'));
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/cfo-approvers', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        },
+                        body: JSON.stringify({
+                            approver_id: cfoId
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Failed to add CFO');
+                    }
+                    
+                    closeModal();
+                    loadCFOApprovers();
+                    showStatus('CFO added successfully', 'success', document.getElementById('cfo-status'));
+                } catch (error) {
+                    showStatus(error.message, 'error', document.getElementById('cfo-modal-status'));
+                    console.error('Error adding CFO:', error);
+                }
+            }
+
+            // Delete approver from department
+            async function deleteDepartmentApprover(department, id) {
+                if (!confirm('Are you sure you want to remove this approver?')) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`/api/department-approvers/${department}/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Failed to delete approver');
+                    }
+                    
+                    loadDepartmentApprovers();
+                    showStatus('Approver removed successfully', 'success', document.getElementById('review-team-status'));
+                } catch (error) {
+                    showStatus(error.message, 'error', document.getElementById('review-team-status'));
+                    console.error('Error deleting approver:', error);
+                }
+            }
+            
+            // Delete CFO approver
+            async function deleteCFOApprover(id) {
+                if (!confirm('Are you sure you want to remove this CFO?')) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`/api/cfo-approvers/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Failed to delete CFO');
+                    }
+                    
+                    loadCFOApprovers();
+                    showStatus('CFO removed successfully', 'success', document.getElementById('cfo-status'));
+                } catch (error) {
+                    showStatus(error.message, 'error', document.getElementById('cfo-status'));
+                    console.error('Error deleting CFO:', error);
+                }
+            }
+
+            // Save approval hierarchy
+            async function saveApprovalHierarchy() {
+                const approverSelects = document.querySelectorAll('.hierarchy-approver-select');
+                const levels = [];
+                let isValid = true;
+                
+                approverSelects.forEach(select => {
+                    if (!select.value) {
+                        isValid = false;
+                        select.classList.add('error');
+                    } else {
+                        select.classList.remove('error');
+                        levels.push({
+                            level: parseInt(select.dataset.level),
+                            approver_id: select.value
+                        });
+                    }
+                });
+                
+                if (!isValid) {
+                    showStatus('Please select approvers for all levels', 'error', document.getElementById('hierarchy-status'));
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/approval-hierarchy', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                        },
+                        body: JSON.stringify({ levels })
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Failed to save hierarchy');
+                    }
+                    
+                    showStatus('Hierarchy saved successfully', 'success', document.getElementById('hierarchy-status'));
+                } catch (error) {
+                    showStatus(error.message, 'error', document.getElementById('hierarchy-status'));
+                    console.error('Error saving hierarchy:', error);
+                }
+            }
+
+            // Save system settings
+            async function saveSystemSettings() {
+                const defaultApprovalType = document.getElementById('default-approval-type').value;
+                const skipMiddleApprover = document.querySelector('input[name="skip-middle-approver"]:checked').value === 'yes';
+                
+                try {
+                    const [hierarchyResponse, settingsResponse] = await Promise.all([
+                        fetch('/api/hierarchy-settings', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            },
+                            body: JSON.stringify({
+                                skip_middle_approver: skipMiddleApprover
+                            })
+                        }),
+                        fetch('/api/settings', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + sessionStorage.getItem('authToken')
+                            },
+                            body: JSON.stringify({
+                                setting_type: 'default_approval_type',
+                                setting_value: defaultApprovalType
+                            })
+                        })
+                    ]);
+                    
+                    if (!hierarchyResponse.ok || !settingsResponse.ok) {
+                        throw new Error('Failed to save some settings');
+                    }
+                    
+                    showStatus('System settings saved successfully', 'success', document.getElementById('system-settings-status'));
+                } catch (error) {
+                    showStatus(error.message, 'error', document.getElementById('system-settings-status'));
+                    console.error('Error saving system settings:', error);
+                }
+            }
+
+            // Close modal
+            function closeModal() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+
+            // Show status message
+            function showStatus(message, type, element) {
+                const statusDiv = document.createElement('div');
+                statusDiv.className = `status-message ${type}`;
+                statusDiv.textContent = message;
+                
+                // Remove any existing status messages
+                const existingStatus = element.querySelector('.status-message');
+                if (existingStatus) {
+                    element.removeChild(existingStatus);
+                }
+                
+                element.appendChild(statusDiv);
+                
+                // Auto-hide success messages after 5 seconds
+                if (type === 'success') {
+                    setTimeout(() => {
+                        if (element.contains(statusDiv)) {
+                            element.removeChild(statusDiv);
+                        }
+                    }, 5000);
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>
